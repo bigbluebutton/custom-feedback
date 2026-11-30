@@ -57,9 +57,11 @@ const Description = styled.span`
   font-size: 16px;
 `;
 
+// Sized to its stars, not stretched across the Box, so leaving the row
+// sideways fires pointerleave and drops the hover preview.
 const Stars = styled.div`
   display: flex;
-  justify-content: center;
+  align-self: center;
 `;
 
 const ButtonContainer = styled.div`
