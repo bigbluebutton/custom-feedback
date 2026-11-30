@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { defineMessages, injectIntl } from 'react-intl';
 import Styled from './styles';
 import { colorGray, colorPrimary } from '../../ui/palette';
@@ -23,6 +23,7 @@ const messages = defineMessages({
 const RatingStep = ({ onNext, onUpdate, stepData, intl, endReasonMessage }) => {
   const [rating, setRating] = useState(null);
   const [hover, setHover] = useState(null);
+  const subtitleId = useId();
 
   // The scale is however many scores the step maps.
   const scores = Object.keys(stepData).filter((key) => /^\d+$/.test(key)).map(Number);
@@ -46,8 +47,12 @@ const RatingStep = ({ onNext, onUpdate, stepData, intl, endReasonMessage }) => {
   return (
     <>
       {endReasonMessage && <Styled.EndedTitle>{endReasonMessage}</Styled.EndedTitle>}
-      <Styled.Description>{intl.formatMessage(messages.ratingSubtitle)}</Styled.Description>
-      <Styled.Stars onPointerLeave={() => setHover(null)}>
+      <Styled.Description id={subtitleId}>{intl.formatMessage(messages.ratingSubtitle)}</Styled.Description>
+      <Styled.Stars
+        role="group"
+        aria-labelledby={subtitleId}
+        onPointerLeave={() => setHover(null)}
+      >
         {[...Array(maxScore).keys()].map(i => i + 1).map(i => {
           const filled = i <= (hover || rating);
           const Icon = filled ? Styled.FilledStar : Styled.OutlinedStar;
