@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { defineMessages, injectIntl } from 'react-intl';
 import feedbackData from '../../feedbackData.json';
 import Styled from './styles';
@@ -22,6 +22,7 @@ const messages = defineMessages({
 const RatingStep = ({ onNext, onUpdate, intl }) => {
   const [rating, setRating] = useState(null);
   const [hover, setHover] = useState(null);
+  const subtitleId = useId();
 
   const handleRatingChange = (value) => {
     setRating(value);
@@ -44,8 +45,12 @@ const RatingStep = ({ onNext, onUpdate, intl }) => {
   return (
     <>
       {endReason && <Styled.EndedTitle>{endReason}</Styled.EndedTitle>}
-      <Styled.Description>{intl.formatMessage(messages.ratingSubtitle)}</Styled.Description>
-      <Styled.Stars onPointerLeave={() => setHover(null)}>
+      <Styled.Description id={subtitleId}>{intl.formatMessage(messages.ratingSubtitle)}</Styled.Description>
+      <Styled.Stars
+        role="group"
+        aria-labelledby={subtitleId}
+        onPointerLeave={() => setHover(null)}
+      >
         {[...Array(1 + 10).keys()].slice(1).map(i => {
           const filled = i <= (hover || rating);
           const Icon = filled ? Styled.FilledStar : Styled.OutlinedStar;
