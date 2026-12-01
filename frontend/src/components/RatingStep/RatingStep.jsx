@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { defineMessages, injectIntl } from 'react-intl';
 import Styled from './styles';
 import { colorGray, colorPrimary } from '../../ui/palette';
@@ -23,6 +23,7 @@ const messages = defineMessages({
 const RatingStep = ({ onNext, onUpdate, stepData, intl, endReasonMessage }) => {
   const [rating, setRating] = useState(null);
   const [hover, setHover] = useState(null);
+  const subtitleId = useId();
 
   // The scale is however many scores the step maps.
   const scores = Object.keys(stepData).filter((key) => /^\d+$/.test(key)).map(Number);
@@ -46,29 +47,30 @@ const RatingStep = ({ onNext, onUpdate, stepData, intl, endReasonMessage }) => {
   return (
     <>
       {endReasonMessage && <Styled.EndedTitle>{endReasonMessage}</Styled.EndedTitle>}
-      <Styled.Description>{intl.formatMessage(messages.ratingSubtitle)}</Styled.Description>
+      <Styled.Description id={subtitleId}>{intl.formatMessage(messages.ratingSubtitle)}</Styled.Description>
       <Styled.Stars
-        onMouseLeave={() => setHover(null)}
+        role="group"
+        aria-labelledby={subtitleId}
+        onPointerLeave={() => setHover(null)}
       >
-        {[...Array(maxScore).keys()].map(i => i + 1).map(i => (
-          i <= (hover || rating) ?
-          ( <Styled.FilledStar
+        {[...Array(maxScore).keys()].map(i => i + 1).map(i => {
+          const filled = i <= (hover || rating);
+          const Icon = filled ? Styled.FilledStar : Styled.OutlinedStar;
+          return (
+            <Styled.StarButton
               key={i}
-              size={32}
-              color={colorPrimary}
-              onMouseEnter={() => setHover(i)}
+              type="button"
+              aria-label={String(i)}
+              aria-pressed={i === rating}
+              // Touch taps also emit hover events; previewing on them changes
+              // the DOM mid-tap, which makes iOS Safari drop the click.
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(i)}
               onClick={() => handleRatingChange(i)}
-            />
-          ) : (
-            <Styled.OutlinedStar
-              key={i}
-              size={32}
-              color={colorGray}
-              onMouseEnter={() => setHover(i)}
-              onClick={() => handleRatingChange(i)}
-            />
-          )
-        ))}
+            >
+              <Icon size={32} color={filled ? colorPrimary : colorGray} />
+            </Styled.StarButton>
+          );
+        })}
       </Styled.Stars>
       <Styled.ButtonContainer>
         <Styled.Button onClick={handleLeave} ghosted="true">
