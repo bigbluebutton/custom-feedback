@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+### v1.15.0
+
+* fix(frontend): make the star rating reliable on touch devices (iOS Safari, Android Chrome). PR #50
+* fix(frontend): end the star rating hover preview when the pointer leaves the stars sideways. PR #50
+* fix(frontend): label the star rating as a group for screen readers. PR #50
+* build(docker): bump Node.js to 26. PR #48
+
 ### v1.14.0
 
 * feat: `FEEDBACK_MODERATOR_ONLY` limits the form to moderators; other users skip straight to the redirect. PR #46
