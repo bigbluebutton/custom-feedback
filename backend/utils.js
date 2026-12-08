@@ -239,15 +239,18 @@ const redisStaleKeysCleanup = async (redisClient, keyId) => {
   activeKeys.splice(0, activeKeys.length, ...keysToKeep);
 }
 
+const ANY_HOST = '*';
+
 /**
  * isAllowedRedirectUrl - Whether `rawUrl` is a safe, operator-approved
  * redirect target: an absolute http(s) URL whose host is in `allowedHosts`.
  * Rejects `javascript:`/`data:`/etc. schemes and any host not explicitly
- * allowed, since `redirectUrl` can originate from untrusted client input
- * (the `/feedback/check` skip branch) or BBB meeting/user metadata set by
- * whoever created the meeting.
+ * allowed, since `redirectUrl` can come from BBB meeting/user metadata set
+ * by whoever created the meeting. A `*` entry in `allowedHosts` turns the
+ * host check off; the scheme check always applies.
  * @param {string} rawUrl - The candidate redirect URL.
- * @param {Array<string>} allowedHosts - Lowercase hostnames allowed as targets.
+ * @param {Array<string>} allowedHosts - Lowercase hostnames allowed as
+ * targets, or `*` for any host.
  * @returns {boolean}
  * @public
  */
@@ -263,7 +266,8 @@ const isAllowedRedirectUrl = (rawUrl, allowedHosts) => {
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
 
-  return (allowedHosts || []).includes(parsed.hostname.toLowerCase());
+  const hosts = allowedHosts || [];
+  return hosts.includes(ANY_HOST) || hosts.includes(parsed.hostname.toLowerCase());
 };
 
 /**
@@ -280,6 +284,23 @@ const isAllowedRedirectUrl = (rawUrl, allowedHosts) => {
  */
 const firstAllowedRedirectUrl = (candidates, allowedHosts) => (
   (candidates || []).find((candidate) => isAllowedRedirectUrl(candidate, allowedHosts)) || ''
+);
+
+/**
+ * knownRedirectUrl - `rawUrl` if it is one of `candidates` and passes
+ * `isAllowedRedirectUrl`, otherwise `''`. Used where the URL arrives from
+ * the client (the `/feedback/check` skip branch), so it can only echo a
+ * redirect the server itself handed out, never pick a new target.
+ * @param {string} rawUrl - The client-supplied redirect URL.
+ * @param {Array<string>} candidates - Server-known redirect URLs.
+ * @param {Array<string>} allowedHosts - As for `isAllowedRedirectUrl`.
+ * @returns {string}
+ * @public
+ */
+const knownRedirectUrl = (rawUrl, candidates, allowedHosts) => (
+  rawUrl && (candidates || []).includes(rawUrl) && isAllowedRedirectUrl(rawUrl, allowedHosts)
+    ? rawUrl
+    : ''
 );
 
 /**
@@ -354,6 +375,7 @@ export default {
   redisStaleKeysCleanup,
   isAllowedRedirectUrl,
   firstAllowedRedirectUrl,
+  knownRedirectUrl,
   hasNotEligibleError,
   isPlainObject,
   firstErrorKey,

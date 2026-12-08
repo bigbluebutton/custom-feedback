@@ -186,3 +186,42 @@ test('firstAllowedRedirectUrl returns an empty string for an empty/undefined can
   assert.equal(Utils.firstAllowedRedirectUrl([], ['example.com']), '');
   assert.equal(Utils.firstAllowedRedirectUrl(undefined, ['example.com']), '');
 });
+
+test('isAllowedRedirectUrl allows any http(s) host when the allowlist has *', () => {
+  assert.equal(Utils.isAllowedRedirectUrl('https://google.com/x', ['*']), true);
+  assert.equal(Utils.isAllowedRedirectUrl('http://portal.example.org', ['example.com', '*']), true);
+});
+
+test('isAllowedRedirectUrl still rejects non-http(s) schemes when the allowlist has *', () => {
+  assert.equal(Utils.isAllowedRedirectUrl('javascript:alert(1)', ['*']), false);
+  assert.equal(Utils.isAllowedRedirectUrl('data:text/html,hi', ['*']), false);
+  assert.equal(Utils.isAllowedRedirectUrl('not a url', ['*']), false);
+  assert.equal(Utils.isAllowedRedirectUrl('', ['*']), false);
+});
+
+test('isAllowedRedirectUrl rejects hosts off the list when there is no *', () => {
+  assert.equal(Utils.isAllowedRedirectUrl('https://google.com', ['example.com']), false);
+  assert.equal(Utils.isAllowedRedirectUrl('https://google.com', []), false);
+  assert.equal(Utils.isAllowedRedirectUrl('https://example.com/a', ['example.com']), true);
+});
+
+test('knownRedirectUrl returns the client URL when it matches a cached candidate', () => {
+  const cached = ['https://portal.example.org/end', undefined];
+  assert.equal(Utils.knownRedirectUrl('https://portal.example.org/end', cached, ['*']), 'https://portal.example.org/end');
+});
+
+test('knownRedirectUrl rejects a client URL the server never handed out, even with *', () => {
+  assert.equal(Utils.knownRedirectUrl('https://evil.example/', ['https://portal.example.org/end'], ['*']), '');
+  assert.equal(Utils.knownRedirectUrl('https://evil.example/', [undefined, undefined], ['*']), '');
+});
+
+test('knownRedirectUrl still applies the allowlist to a cached candidate', () => {
+  const cached = ['https://old.example.org/end'];
+  assert.equal(Utils.knownRedirectUrl('https://old.example.org/end', cached, ['example.com']), '');
+  assert.equal(Utils.knownRedirectUrl('javascript:alert(1)', ['javascript:alert(1)'], ['*']), '');
+});
+
+test('knownRedirectUrl returns an empty string for a missing client URL', () => {
+  assert.equal(Utils.knownRedirectUrl(undefined, [undefined], ['*']), '');
+  assert.equal(Utils.knownRedirectUrl('', [''], ['*']), '');
+});

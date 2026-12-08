@@ -44,7 +44,8 @@ Changes the docker-compose.yml to fit your use case. **Note:** Ensure there are 
       REDIRECT_URL are always allowed. Any `feedbackredirecturl`/`bbb_feedback_redirect_url`
       pointing at a host outside this allowlist is ignored and logged as a warning. This
       is a safety boundary, not just configuration, so set it to every external redirect
-      target you actually use.
+      target you actually use. Set it to `*` to allow any host, e.g. when integrators pick
+      their own `logoutURL`; only http(s) URLs are accepted either way.
 
     REDIRECT_TIMEOUT
       default: 10000
