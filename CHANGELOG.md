@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+### v1.15.1
+
+* fix(backend): allow disabling the redirect host allowlist with a `*` entry in `REDIRECT_ALLOWED_HOSTS`. PR #51
+* fix(backend): only honor a skip redirectUrl that matches the one cached for the user or meeting. PR #51
+
 ### v1.15.0
 
 * fix(frontend): make the star rating reliable on touch devices (iOS Safari, Android Chrome). PR #50
