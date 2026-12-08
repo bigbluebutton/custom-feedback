@@ -287,6 +287,23 @@ const firstAllowedRedirectUrl = (candidates, allowedHosts) => (
 );
 
 /**
+ * knownRedirectUrl - `rawUrl` if it is one of `candidates` and passes
+ * `isAllowedRedirectUrl`, otherwise `''`. Used where the URL arrives from
+ * the client (the `/feedback/check` skip branch), so it can only echo a
+ * redirect the server itself handed out, never pick a new target.
+ * @param {string} rawUrl - The client-supplied redirect URL.
+ * @param {Array<string>} candidates - Server-known redirect URLs.
+ * @param {Array<string>} allowedHosts - As for `isAllowedRedirectUrl`.
+ * @returns {string}
+ * @public
+ */
+const knownRedirectUrl = (rawUrl, candidates, allowedHosts) => (
+  rawUrl && (candidates || []).includes(rawUrl) && isAllowedRedirectUrl(rawUrl, allowedHosts)
+    ? rawUrl
+    : ''
+);
+
+/**
  * hasNotEligibleError - Whether any entry of `errors` carries a `key` in
  * `notEligibleErrorCodes`. Entries that are not objects (e.g. a `null` from
  * a malformed `errors` query param, as in `?errors=[null]`) are treated as
@@ -358,6 +375,7 @@ export default {
   redisStaleKeysCleanup,
   isAllowedRedirectUrl,
   firstAllowedRedirectUrl,
+  knownRedirectUrl,
   hasNotEligibleError,
   isPlainObject,
   firstErrorKey,

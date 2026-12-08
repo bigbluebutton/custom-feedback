@@ -43,8 +43,7 @@ if (!SHARED_SECRET || !BASIC_URL) {
 // operator-configured default (REDIRECT_URL), and any other operator-approved
 // external targets (REDIRECT_ALLOWED_HOSTS, where `*` allows any host).
 // Anything else is rejected, since redirect_url can be influenced by
-// meeting/user metadata set by whoever created the meeting, or by the
-// client in /feedback/check.
+// meeting/user metadata set by whoever created the meeting.
 const ALLOWED_REDIRECT_HOSTS = [BASIC_URL, REDIRECT_URL, ...(process.env.REDIRECT_ALLOWED_HOSTS || '').split(',')]
   .map((value) => {
     if (!value) return null;
@@ -178,18 +177,26 @@ app.get('/feedback/check', async (req, res) => {
   // The frontend also lands here with `skipped=true` already set (either
   // because it followed our own redirect below, or because the user opened a
   // hand-crafted link) and a client-supplied redirectUrl/redirectTimeout. That
-  // redirectUrl must never be trusted as-is: validate it against the
-  // allowlist here so the frontend never has to trust a raw URL param.
+  // redirectUrl must never be trusted as-is: it is only honored if it is a
+  // redirect cached for this user/meeting, so a crafted link cannot pick a
+  // new target even when the host allowlist is off.
   if (skipped === 'true') {
     const rawRedirectUrl = req.query.redirectUrl;
     const rawRedirectTimeout = req.query.redirectTimeout;
 
-    const validatedRedirectUrl = Utils.isAllowedRedirectUrl(rawRedirectUrl, ALLOWED_REDIRECT_HOSTS)
-      ? rawRedirectUrl
-      : null;
+    let validatedRedirectUrl = null;
+    if (rawRedirectUrl) {
+      const cachedUser = await redisClient.hGetAll(`${KEY_PREFIX}:user:${userId}`);
+      const cachedSession = await redisClient.hGetAll(`${KEY_PREFIX}:session:${meetingId}`);
+      validatedRedirectUrl = Utils.knownRedirectUrl(
+        rawRedirectUrl,
+        [cachedUser.redirect_url, cachedSession.redirect_url],
+        ALLOWED_REDIRECT_HOSTS,
+      ) || null;
 
-    if (rawRedirectUrl && !validatedRedirectUrl) {
-      logger.warn(`Rejected redirectUrl not in the allowlist: ${rawRedirectUrl}`);
+      if (!validatedRedirectUrl) {
+        logger.warn(`Rejected redirectUrl not cached for this user/meeting or not allowed: ${rawRedirectUrl}`);
+      }
     }
 
     const parsedTimeout = parseInt(rawRedirectTimeout, 10);
