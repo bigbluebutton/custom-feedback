@@ -41,9 +41,10 @@ if (!SHARED_SECRET || !BASIC_URL) {
 
 // Hosts a redirect_url is allowed to point at: the BBB server itself, the
 // operator-configured default (REDIRECT_URL), and any other operator-approved
-// external targets (REDIRECT_ALLOWED_HOSTS). Anything else is rejected,
-// since redirect_url can be influenced by meeting/user metadata set by
-// whoever created the meeting, or by the client in /feedback/check.
+// external targets (REDIRECT_ALLOWED_HOSTS, where `*` allows any host).
+// Anything else is rejected, since redirect_url can be influenced by
+// meeting/user metadata set by whoever created the meeting, or by the
+// client in /feedback/check.
 const ALLOWED_REDIRECT_HOSTS = [BASIC_URL, REDIRECT_URL, ...(process.env.REDIRECT_ALLOWED_HOSTS || '').split(',')]
   .map((value) => {
     if (!value) return null;
@@ -54,6 +55,10 @@ const ALLOWED_REDIRECT_HOSTS = [BASIC_URL, REDIRECT_URL, ...(process.env.REDIREC
     }
   })
   .filter(Boolean);
+
+if (ALLOWED_REDIRECT_HOSTS.includes('*')) {
+  logger.warn('REDIRECT_ALLOWED_HOSTS has *: redirects may target any http(s) host');
+}
 
 let storedHookId = null;
 

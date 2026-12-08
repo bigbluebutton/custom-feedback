@@ -186,3 +186,21 @@ test('firstAllowedRedirectUrl returns an empty string for an empty/undefined can
   assert.equal(Utils.firstAllowedRedirectUrl([], ['example.com']), '');
   assert.equal(Utils.firstAllowedRedirectUrl(undefined, ['example.com']), '');
 });
+
+test('isAllowedRedirectUrl allows any http(s) host when the allowlist has *', () => {
+  assert.equal(Utils.isAllowedRedirectUrl('https://google.com/x', ['*']), true);
+  assert.equal(Utils.isAllowedRedirectUrl('http://portal.example.org', ['example.com', '*']), true);
+});
+
+test('isAllowedRedirectUrl still rejects non-http(s) schemes when the allowlist has *', () => {
+  assert.equal(Utils.isAllowedRedirectUrl('javascript:alert(1)', ['*']), false);
+  assert.equal(Utils.isAllowedRedirectUrl('data:text/html,hi', ['*']), false);
+  assert.equal(Utils.isAllowedRedirectUrl('not a url', ['*']), false);
+  assert.equal(Utils.isAllowedRedirectUrl('', ['*']), false);
+});
+
+test('isAllowedRedirectUrl rejects hosts off the list when there is no *', () => {
+  assert.equal(Utils.isAllowedRedirectUrl('https://google.com', ['example.com']), false);
+  assert.equal(Utils.isAllowedRedirectUrl('https://google.com', []), false);
+  assert.equal(Utils.isAllowedRedirectUrl('https://example.com/a', ['example.com']), true);
+});
