@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+### v1.12.1
+
+* fix(frontend): make the star rating reliable on touch devices (iOS Safari, Android Chrome). PR #50
+* fix(frontend): end the star rating hover preview when the pointer leaves the stars sideways. PR #50
+* fix(frontend): label the star rating as a group for screen readers. PR #50
+
 ### v1.12.0
 
 * feat: serve static assets via nginx instead of express
